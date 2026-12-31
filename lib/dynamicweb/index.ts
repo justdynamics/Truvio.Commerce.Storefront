@@ -170,14 +170,28 @@ const PLACEHOLDER_IMAGE: Image = {
 
 const MERCH_SEP = "::";
 
+// An id is written without ":" so the separator cannot occur inside it. "%" is
+// escaped as well, to keep the two escapes apart from the same text in an id.
+// An id that holds neither character is written as it is.
+const escapeMerchPart = (part: string): string =>
+  part.replace(/[%:]/g, (c) => (c === "%" ? "%25" : "%3A"));
+
+const unescapeMerchPart = (part: string): string =>
+  part.replace(/%(25|3A)/g, (m) => (m === "%25" ? "%" : ":"));
+
 const encodeMerchandiseId = (productId: string, variantId?: string): string =>
-  variantId ? `${productId}${MERCH_SEP}${variantId}` : productId;
+  variantId
+    ? `${escapeMerchPart(productId)}${MERCH_SEP}${escapeMerchPart(variantId)}`
+    : escapeMerchPart(productId);
 
 const decodeMerchandiseId = (
   merchandiseId: string,
 ): { productId: string; variantId: string } => {
   const parts = merchandiseId.split(MERCH_SEP);
-  return { productId: parts[0] ?? "", variantId: parts[1] ?? "" };
+  return {
+    productId: unescapeMerchPart(parts[0] ?? ""),
+    variantId: unescapeMerchPart(parts[1] ?? ""),
+  };
 };
 
 const stripHtml = (html?: string): string =>

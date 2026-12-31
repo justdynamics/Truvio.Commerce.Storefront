@@ -190,7 +190,9 @@ options, each carrying its own child `variantInfo[]`. The provider walks it into
 `options[]` (group → distinct values) + `variants[]` (leaf combinations). Leaf variant id = the
 DW option ids joined with `.` (matches the `variantId` shape in search, e.g. `VO3.VO49`).
 Merchandise ids are encoded `productId` (simple) or `productId::variantId` (variant) and decoded
-on cart writes. Proven: `PROD340` renders "Colors" + "Shoe size" with Red/Blue/Black/Green.
+on cart writes. Inside either id a `%` is written as `%25` and a `:` as `%3A`, so the separator
+cannot occur inside an id; an id with neither character is written as it is.
+Proven: `PROD340` renders "Colors" + "Shoe size" with Red/Blue/Black/Green.
 
 ### Cart — full `OrderLineViewModel` required; locale params mandatory on every call
 
